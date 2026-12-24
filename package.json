@@ -4,9 +4,10 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "dev": "npm run build && wrangler dev",
+    "dev": "wrangler dev --env prueba",
     "test": "node --test",
-    "deploy": "wrangler deploy"
+    "deploy": "wrangler deploy --env=\"\"",
+    "deploy:prueba": "wrangler deploy --env prueba"
   },
   "devDependencies": {
     "@fontsource-variable/archivo": "^5.3.1",

@@ -21,15 +21,18 @@ npm test
 
 ## Publicar
 
-```bash
-npx wrangler deploy
-```
+| Orden | Qué publica |
+|---|---|
+| `npm run deploy` | La web real: https://oleaf.es y www |
+| `npm run deploy:prueba` | Una web de prueba aparte, con su propia lista y oculta a los buscadores |
 
-La primera vez crea solo el almacén `OLEAF_ESPERA`. Sin más, la web sale en modo prueba: los buscadores no la indexan. Para la versión definitiva hay que indicar la dirección final:
+La dirección real está en `wrangler.toml`; no hay que indicarla al publicar.
 
-```bash
-SITE_URL=https://direccion-final npx wrangler deploy
-```
+## Estado
+
+- **Publicada el 24/12/2026** en oleaf.es y www, con el commit `add399c`.
+- **Dominio:** registrado en DonDominio, con los servidores de nombres en Cloudflare. «Usar siempre HTTPS» está activado.
+- **Correo:** sigue en el servidor antiguo. No lo apagues ni cambies los registros `MX`, `mail` ni `webmail` hasta mover los buzones.
 
 ## Ver los correos guardados
 
@@ -53,10 +56,10 @@ npx wrangler kv key delete 'clave-de-la-lista' --binding OLEAF_ESPERA --remote
 
 Enlaza cada anuncio a la versión de su país y añade el nombre de la campaña:
 
-`https://direccion-final/ar/?utm_source=google&utm_medium=cpc&utm_campaign=emiratos#list`
+`https://oleaf.es/ar/?utm_source=google&utm_medium=cpc&utm_campaign=emiratos#list`
 
 El nombre de la campaña se guarda con el correo, en `campana`. No usa cookies.
 
 ## Buscadores
 
-Al publicar con `SITE_URL` se generan solos `sitemap.xml`, `robots.txt`, `llms.txt` y las etiquetas de idioma. Después hay que dar de alta la dirección en Google Search Console y en Bing Webmaster Tools y enviarles `sitemap.xml`.
+Al publicar la web real se generan solos `sitemap.xml`, `robots.txt`, `llms.txt` y las etiquetas de idioma. Después hay que dar de alta `https://oleaf.es` en Google Search Console y en Bing Webmaster Tools y enviarles `sitemap.xml`.

@@ -1,10 +1,17 @@
+# `npm run deploy` publishes https://oleaf.es. `npm run deploy:prueba` publishes a separate test site.
 name = "oleaf-web"
 main = "worker/index.js"
 compatibility_date = "2026-12-01"
-workers_dev = true
+workers_dev = false
+preview_urls = false
+routes = [
+  { pattern = "oleaf.es", custom_domain = true },
+  { pattern = "www.oleaf.es", custom_domain = true },
+]
 
+# The address lives here so that no deploy can leave the real site hidden from search engines.
 [build]
-command = "node build.mjs"
+command = "SITE_URL=https://oleaf.es node build.mjs"
 
 [assets]
 directory = "./public"
@@ -12,7 +19,7 @@ binding = "ASSETS"
 not_found_handling = "404-page"
 run_worker_first = ["/api/*"]
 
-# No id on purpose: wrangler creates the namespace on the first deploy.
+# No id on purpose: wrangler finds the namespace already attached to the Worker.
 [[kv_namespaces]]
 binding = "OLEAF_ESPERA"
 
@@ -23,3 +30,19 @@ class_name = "Limiter"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Limiter"]
+
+# Test site: its own Worker, its own list, hidden from search engines, no domain.
+[env.prueba]
+name = "oleaf-web-prueba"
+workers_dev = true
+routes = []
+
+[env.prueba.build]
+command = "node build.mjs"
+
+[[env.prueba.kv_namespaces]]
+binding = "OLEAF_ESPERA"
+
+[[env.prueba.durable_objects.bindings]]
+name = "LIMITER"
+class_name = "Limiter"
