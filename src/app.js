@@ -14,6 +14,8 @@ async function loadStage() {
     document.documentElement.classList.add('gl-size');
     const { createStage } = await import(document.body.dataset.scene);
     stage = createStage(canvas);
+    // keep the still image until the browser has really painted a 3D frame; a paused or slow tab never shows a gap
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     // the pinned sections grow when 3D is on: keep whatever the reader is looking at in place
     const anchor = [...document.querySelectorAll('main > section')].find((s) => s.getBoundingClientRect().bottom > 0);
     const before = anchor.getBoundingClientRect().top, y = scrollY;

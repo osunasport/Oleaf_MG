@@ -14,6 +14,7 @@ npm test
 - **Chino:** si cambias un texto en chino, ejecuta después `node tools/font-zh.mjs`; la letra solo incluye los caracteres que se usan y la construcción se para si falta alguno.
 - **Origen:** no nombres Sierra Mágina ni Jaén mientras el aceite no tenga la denominación de origen.
 - **Preguntas frecuentes, títulos y descripciones para buscadores:** `src/faq.mjs`.
+- **Correo de contacto de la página legal:** `contactEmail`, al principio de `src/content.mjs`. Sin él no se puede construir la versión definitiva.
 - **Colores y tamaños:** principio de `src/styles.css`.
 - **Botella, aceituna y olivares en 3D:** `src/scene.js`. Si cambias algo, regenera las imágenes fijas con `node tools/posters.mjs` mientras `npm run dev` está abierto (necesita Playwright y Pillow).
 - **Vídeos:** `src/video/`, sin sonido.
@@ -34,15 +35,18 @@ SITE_URL=https://direccion-final npx wrangler deploy
 
 ```bash
 npx wrangler kv key list --binding OLEAF_ESPERA --remote
-npx wrangler kv key get "correo@ejemplo.com" --binding OLEAF_ESPERA --remote
+npx wrangler kv key get 'clave-de-la-lista' --binding OLEAF_ESPERA --remote
 ```
 
-Cada clave es un correo. El valor lleva la fecha, el idioma y el tipo: `casa` o `negocio` (con empresa, país, WhatsApp o WeChat y mensaje).
+Cada envío se guarda aparte, con una clave `correo/fecha-código`. El valor lleva el correo, la fecha, el idioma y el tipo: `casa` o `negocio` (con empresa, país, WhatsApp o WeChat y mensaje). Se borra solo a los dos años. Usa siempre comillas simples.
 
-## Borrar un correo cuando alguien lo pida
+## Borrar los datos de alguien cuando lo pida
+
+Busca todas sus claves y borra cada una:
 
 ```bash
-npx wrangler kv key delete "correo@ejemplo.com" --binding OLEAF_ESPERA --remote
+npx wrangler kv key list --binding OLEAF_ESPERA --remote --prefix 'correo@ejemplo.com/'
+npx wrangler kv key delete 'clave-de-la-lista' --binding OLEAF_ESPERA --remote
 ```
 
 ## Anuncios (SEM)

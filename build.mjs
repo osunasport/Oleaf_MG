@@ -1,11 +1,12 @@
 import { build } from 'esbuild';
 import { createHash } from 'node:crypto';
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs';
-import { content } from './src/content.mjs';
+import { content, contactEmail } from './src/content.mjs';
 import { page, legalPage, notFound, iconSvg } from './src/template.mjs';
 
 // SITE_URL is the final public address. Without it the site builds as a preview: noindex, no canonical.
 const site = (process.env.SITE_URL ?? '').replace(/\/$/, ''); const preview = !site;
+if (!preview && !contactEmail && !site.startsWith('http://localhost')) throw new Error('Set contactEmail in src/content.mjs before building for production.');
 const out = 'public'; rmSync(out, { recursive: true, force: true });
 const langs = Object.values(content); const file = (p) => `${p.slice(1)}index.html`;
 for (const d of ['assets', 'img', 'fonts', ...langs.map((c) => c.legal.path.slice(1))]) mkdirSync(`${out}/${d}`, { recursive: true });

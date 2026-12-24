@@ -209,6 +209,7 @@ html:is(:lang(ar), :lang(zh)) .note-row dt { font-size: clamp(3rem, 9vw, 8.5rem)
 }
 @media (max-width: 860px) { html:lang(ar) .hero .hero-h { line-height: 1.12; max-width: none; } html:lang(ar) .hero-act .lede { line-height: 1.4; } html:lang(ar) .hero-head .label { margin-bottom: var(--s2); } }
 @media (max-width: 420px) { .nav nav { gap: var(--s4); } .mark { width: 92px; } .trade { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 420px) { html:lang(ar) .langs summary span:nth-of-type(4) { display: none; } }
 @media (max-width: 360px) { .nav-cta { display: none; } :root { --t-h2: 2.05rem; --t-hero: 1.9rem; } .gl .step h2 { font-size: 1.95rem; } .btn { padding-inline: var(--s3); font-size: 1rem; } .hero-act .btn, .closing .btn { width: 100%; } }
 @media (max-height: 760px) and (min-width: 861px) { .hero-h { font-size: clamp(2rem, 6svh, 3rem); } .hero-copy { padding-bottom: var(--s6); } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition-duration: .01ms !important; animation: none !important; } }
