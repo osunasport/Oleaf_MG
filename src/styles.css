@@ -44,7 +44,7 @@ img, svg { display: block; max-width: 100%; }
 .link:hover { text-decoration-thickness: 2px; } .link:active { opacity: .7; }
 
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: var(--s4) var(--s6); border: 0; border-radius: 28px; background: var(--ink); color: var(--porcelain-2); font: 600 1.0625rem/1.2 var(--body); text-decoration: none; white-space: nowrap; cursor: pointer; transition: transform .2s var(--ease); }
-.btn:hover { transform: translateY(-2px); } .btn:active { transform: translateY(1px); } .btn:disabled { background: var(--night-2); color: var(--ink-2); cursor: progress; transform: none; }
+.btn:hover { transform: translateY(-2px); } .btn:active { transform: translateY(1px); } .btn:disabled { background: var(--night-2); color: var(--ink); cursor: progress; transform: none; }
 .btn-line { background: none; color: inherit; border: 2px solid currentColor; } .btn-line:focus-visible { outline-color: currentColor; } .btn[hidden] { display: none; }
 .btn:focus-visible { outline-color: var(--ink); border-radius: 28px; }
 .btn-gold { background: var(--gold); color: var(--ink); } .btn-gold:focus-visible { outline-color: var(--porcelain-2); }
