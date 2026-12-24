@@ -2,7 +2,7 @@
 import { faq, seo } from './faq.mjs';
 
 // Address people can write to about their data. The production build stops while it is empty.
-export const contactEmail = '';
+export const contactEmail = 'info@oleaf.es';
 const write = { en: 'You can also write to us at', us: 'You can also write to us at', es: 'También puedes escribirnos a', ar: 'يمكنكم أيضًا مراسلتنا على', zh: '您也可以发送邮件至' };
 
 const en = {
