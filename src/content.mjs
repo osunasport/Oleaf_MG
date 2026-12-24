@@ -1,5 +1,5 @@
-// All copy lives here. Set `origin.show` to false to remove the Sierra Mágina section from both languages.
-export const SHOW_ORIGIN = true;
+// All copy lives here. SHOW_ORIGIN stays false unless the oil is certified under the Sierra Mágina PDO.
+export const SHOW_ORIGIN = false;
 
 export const content = {
   en: {

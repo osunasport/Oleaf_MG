@@ -11,7 +11,7 @@ npm test
 ```
 
 - **Textos:** `src/content.mjs`, los dos idiomas juntos.
-- **Quitar la sección de Sierra Mágina:** pon `SHOW_ORIGIN = false` en ese mismo archivo.
+- **Sección de Sierra Mágina:** está desactivada porque el aceite no tiene la denominación de origen. Solo se activa (`SHOW_ORIGIN = true`, en ese mismo archivo) si algún día se certifica.
 - **Colores y tamaños:** principio de `src/styles.css`.
 - **Botella, aceituna y olivares en 3D:** `src/scene.js`. Si cambias algo, regenera las imágenes fijas con `node tools/posters.mjs` mientras `npm run dev` está abierto (necesita Playwright y Pillow).
 - **Vídeos:** `src/video/`, sin sonido.

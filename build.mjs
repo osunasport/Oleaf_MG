@@ -1,7 +1,7 @@
 import { build } from 'esbuild';
 import { createHash } from 'node:crypto';
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs';
-import { content } from './src/content.mjs';
+import { content, SHOW_ORIGIN } from './src/content.mjs';
 import { page, legalPage, notFound, iconSvg } from './src/template.mjs';
 
 // SITE_URL is the final public address. Without it the site builds as a preview: noindex, no canonical.
@@ -13,6 +13,7 @@ const hashed = (name, ext, data) => { const p = `/assets/${name}-${createHash('s
 for (const [f, n] of [['archivo/files/archivo-latin-standard-normal', 'archivo'], ['hanken-grotesk/files/hanken-grotesk-latin-wght-normal', 'hanken']]) cpSync(`node_modules/@fontsource-variable/${f}.woff2`, `${out}/fonts/${n}.woff2`);
 if (existsSync('src/img')) cpSync('src/img', `${out}/img`, { recursive: true });
 cpSync('src/video', `${out}/video`, { recursive: true });
+if (!SHOW_ORIGIN) rmSync(`${out}/img/groves.webp`, { force: true });
 writeFileSync(`${out}/img/icon.svg`, iconSvg);
 
 const bundle = async (entry, opts = {}) => (await build({ entryPoints: [entry], bundle: true, minify: true, write: false, format: 'esm', target: 'es2022', legalComments: 'none', ...opts })).outputFiles[0].contents;
