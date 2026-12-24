@@ -1,15 +1,19 @@
 import { plates } from './plates.mjs';
-import { SHOW_ORIGIN } from './content.mjs';
+import { content } from './content.mjs';
 import { readFileSync } from 'node:fs';
 
 const logo = JSON.parse(readFileSync(new URL('./assets/logo.json', import.meta.url)));
 const mark = (cls, label) => `<svg class="${cls}" viewBox="0 0 ${logo.w} ${logo.h}" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true" focusable="false"'}>${logo.paths.map((p) => `<path class="${p.gold ? 'm-gold' : 'm-ink'}" fill-rule="evenodd" d="${p.d}"/>`).join('')}</svg>`;
 
+const langs = Object.values(content); const tag = (l) => l.html ?? l.lang;
+// Fonts for the first paint of each script
+const faces = { ar: '/fonts/readex-ar.woff2', zh: '/fonts/noto-zh.woff2' };
+
 function head(c, a, { title, description, path, legal }) {
   const abs = (p) => a.site + p;
-  const alt = legal ? { en: '/privacy/', es: '/es/privacidad/' } : { en: '/', es: '/es/' };
+  const alt = (l) => abs(legal ? l.legal.path : l.path);
   return `<!doctype html>
-<html lang="${c.lang}">
+<html lang="${tag(c)}" dir="${c.dir}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -17,28 +21,28 @@ function head(c, a, { title, description, path, legal }) {
 <meta name="description" content="${description}">
 <meta name="theme-color" content="#e6e7e1">
 ${a.preview ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${abs(path)}">
-<link rel="alternate" hreflang="en" href="${abs(alt.en)}">
-<link rel="alternate" hreflang="es" href="${abs(alt.es)}">
-<link rel="alternate" hreflang="x-default" href="${abs(alt.en)}">`}
+${langs.map((l) => `<link rel="alternate" hreflang="${tag(l)}" href="${alt(l)}">`).join('\n')}
+<link rel="alternate" hreflang="x-default" href="${alt(content.en)}">`}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Oleaf">
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${description}">
-<meta property="og:locale" content="${c.lang === 'es' ? 'es_ES' : 'en_GB'}">
+<meta property="og:locale" content="${c.locale}">
 <meta property="og:image" content="${abs('/img/og.png')}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/img/icon.svg" type="image/svg+xml">
-<link rel="preload" href="${a.font}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${faces[c.lang] ?? a.font}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${a.css}">
 ${legal ? '' : `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'Organization', name: 'Oleaf', description, ...(a.preview ? {} : { url: abs('/'), logo: abs('/img/icon.svg') }) })}</script>
 <script type="module" src="${a.js}"></script>`}
 </head>`;
 }
 
-const header = (c, other) => `<header class="nav"><a class="nav-brand" href="${c.path}">${mark('mark', 'Oleaf')}</a><nav aria-label="${c.lang === 'es' ? 'Principal' : 'Main'}"><a class="link" href="${other}" hreflang="${c.other.lang}" lang="${c.other.lang}">${c.other.label}</a><a class="link nav-cta" href="${c.path}#list">${c.nav}</a></nav></header>`;
-const footer = (c) => `<footer class="foot"><p>${c.foot.line}</p><nav aria-label="Legal"><a class="link" href="${c.legal.path}">${c.foot.privacy}</a><a class="link" href="${c.legal.path}#cookies">${c.foot.cookies}</a></nav></footer>`;
+const langLinks = (c, legal) => langs.map((l) => `<a class="link" href="${legal ? l.legal.path : l.path}" hreflang="${tag(l)}" lang="${tag(l)}" dir="${l.dir}"${l === c ? ' aria-current="true"' : ''}>${l.name}</a>`).join('');
+const header = (c, legal) => `<header class="nav"><a class="nav-brand" href="${c.path}">${mark('mark', 'Oleaf')}</a><nav aria-label="${c.main}"><details class="langs"><summary><span class="vh">${c.languages}: </span>${[c, ...langs.filter((l) => l !== c && !['es', 'us'].includes(l.lang))].slice(0, 3).map((l) => `<span lang="${tag(l)}">${l.short}</span>`).join(' ')}</summary><div class="langs-list">${langLinks(c, legal)}</div></details><a class="link nav-cta" href="${c.path}#list">${c.nav}</a></nav></header>`;
+const footer = (c, legal) => `<footer class="foot"><p>${c.foot.line}</p><nav aria-label="${c.languages}">${langLinks(c, legal)}</nav><nav aria-label="${c.foot.privacy}"><a class="link" href="${c.legal.path}">${c.foot.privacy}</a><a class="link" href="${c.legal.path}#cookies">${c.foot.cookies}</a></nav></footer>`;
 const poster = (name, w, h, cls, eager) => `<img class="poster ${cls}" src="/img/${name}.webp" width="${w}" height="${h}" alt="" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
 
 export function page(c, a) {
@@ -47,7 +51,7 @@ export function page(c, a) {
 <body data-scene="${a.scene}">
 <a class="skip" href="#main">${c.skip}</a>
 <canvas id="stage" aria-hidden="true"></canvas>
-${header(c, c.other.path)}
+${header(c)}
 <main id="main">
 
 <section class="hero" data-stage="hero">
@@ -106,12 +110,14 @@ ${header(c, c.other.path)}
     <div class="plates">${c.table.dishes.map(([id]) => `<div class="plate plate-${id}">${plates[id]}</div>`).join('')}</div>
   </form>
 </section>
-${SHOW_ORIGIN ? `
-<section class="origin" data-stage="origin">
-  ${poster('groves', 1600, 1000, 'poster-groves')}
-  <div class="wrap origin-copy"><p class="label">${c.origin.label}</p><h2>${c.origin.h}</h2><p class="lede">${c.origin.p}</p></div>
+
+<section class="journey" data-stage="journey">
+  <div class="journey-pin">
+    ${c.journey.map(([h, p]) => `<div class="leg"><h2>${h}</h2><p class="lede">${p}</p></div>`).join('')}
+    ${poster('groves', 1600, 1000, 'poster-groves')}
+  </div>
 </section>
-` : ''}
+
 <section class="runs">
   <div class="wrap runs-grid">
     <div class="runs-copy"><p class="label">${c.runs.label}</p><h2>${c.runs.h}</h2><p class="prose">${c.runs.p}</p></div>
@@ -128,13 +134,13 @@ ${SHOW_ORIGIN ? `
       <form id="wait" action="/api/espera" method="post" data-err="${f.err}" data-email="${f.badEmail}" data-consent="${f.needConsent}" data-wait="${f.wait}" data-sending="${f.sending}">
         <input type="hidden" name="idioma" value="${c.lang}">
         <fieldset class="who"><legend>${f.who}</legend>
-          <label><input type="radio" name="tipo" value="casa" checked><span>${f.home}</span></label>
-          <label><input type="radio" name="tipo" value="negocio"><span>${f.trade}</span></label>
+          ${(f.tradeFirst ? [['negocio', f.trade], ['casa', f.home]] : [['casa', f.home], ['negocio', f.trade]]).map(([v, t], i) => `<label><input type="radio" name="tipo" value="${v}"${i ? '' : ' checked'}><span>${t}</span></label>`).join('')}
         </fieldset>
-        <div class="field"><label for="correo">${f.email}</label><input id="correo" name="correo" type="email" autocomplete="email" inputmode="email" maxlength="254" required></div>
+        <div class="field"><label for="correo">${f.email}</label><input id="correo" name="correo" type="email" dir="ltr" autocomplete="email" inputmode="email" maxlength="254" required></div>
         <div class="trade only-trade">
           <div class="field"><label for="empresa">${f.company}</label><input id="empresa" name="empresa" autocomplete="organization" maxlength="120"></div>
           <div class="field"><label for="pais">${f.country}</label><input id="pais" name="pais" autocomplete="country-name" maxlength="80"></div>
+          <div class="field field-wide"><label for="contacto">${f.chat}</label><input id="contacto" name="contacto" autocomplete="off" maxlength="60" dir="ltr"></div>
           <div class="field field-wide"><label for="mensaje">${f.message}</label><textarea id="mensaje" name="mensaje" rows="3" maxlength="1000"></textarea></div>
         </div>
         <div class="trap" aria-hidden="true"><label for="web">${f.trap}</label><input id="web" name="web" tabindex="-1" autocomplete="off"></div>
@@ -153,21 +159,20 @@ ${footer(c)}
 }
 
 export function legalPage(c, a) {
-  const o = c.lang === 'es' ? '/privacy/' : '/es/privacidad/';
   return `${head(c, a, { title: `${c.legal.title} | Oleaf`, description: c.legal.title, path: c.legal.path, legal: true })}
 <body class="plain">
-${header(c, o)}
+${header(c, true)}
 <main id="main" class="wrap legal"><h1>${c.legal.title}</h1>
 <h2 id="privacy">${c.foot.privacy}</h2>${c.legal.privacy.map((p) => `<p>${p}</p>`).join('')}
 <h2 id="cookies">${c.foot.cookies}</h2><p>${c.legal.cookies}</p>
 <p><a class="link" href="${c.path}">${c.legal.back}</a></p></main>
-${footer(c)}
+${footer(c, true)}
 </body></html>`;
 }
 
 export function notFound(c, a) {
   return `${head(c, { ...a, preview: true }, { title: `${c.notFound.h} | Oleaf`, description: c.notFound.p, path: '/404', legal: true })}
-<body class="plain">${header(c, c.other.path)}<main id="main" class="wrap legal"><h1>${c.notFound.h}</h1><p>${c.notFound.p}</p><p><a class="link" href="${c.path}">${c.legal.back}</a></p></main>${footer(c)}</body></html>`;
+<body class="plain">${header(c)}<main id="main" class="wrap legal"><h1>${c.notFound.h}</h1><p>${c.notFound.p}</p><p><a class="link" href="${c.path}">${c.legal.back}</a></p></main>${footer(c)}</body></html>`;
 }
 
 export const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-28 -8 256 274"><rect x="-28" y="-8" width="256" height="274" rx="44" fill="#16170f"/>${logo.paths.filter((p, i) => p.gold).map((p) => p.d).filter((d) => { const n = d.match(/-?[\d.]+/g).map(Number).filter((_, i) => i % 2 === 0); return Math.max(...n) < 210; }).map((d) => `<path fill="#d29a35" fill-rule="evenodd" d="${d}"/>`).join('')}</svg>`;

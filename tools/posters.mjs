@@ -19,7 +19,7 @@ const shot = async (name, sel, frac, css = '', size = { width: 1600, height: 100
 const only = 'html,body,section,main{background:transparent!important} main *, header, footer{visibility:hidden!important}';
 await Promise.all([
   shot('bottle', '.hero', 0, only), shot('olive', '.early', 0.3, only), shot('bottle-dark', '.closing', 0, only),
-  shot('groves', '.origin', 0.35, only),
+  shot('groves', '.journey', 0.12, only),
   shot('og', '.hero', 0, 'header,.hero-copy{visibility:hidden!important} .giant{top:50%!important}', { width: 1200, height: 630 }),
 ]);
 await browser.close();

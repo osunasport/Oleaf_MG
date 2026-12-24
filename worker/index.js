@@ -1,5 +1,5 @@
 import { DurableObject } from 'cloudflare:workers';
-import { parse } from './validate.js';
+import { LANGS, parse } from './validate.js';
 
 const WINDOW_MS = 30_000;
 
@@ -31,7 +31,7 @@ export default {
     let raw;
     try { raw = isJson ? await request.json() : Object.fromEntries(await request.formData()); } catch { return json({ ok: false, error: 'body' }, 400); }
 
-    const home = raw?.idioma === 'es' ? '/es/' : '/';
+    const home = raw?.idioma !== 'en' && LANGS.includes(raw?.idioma) ? `/${raw.idioma}/` : '/';
     // Without JavaScript the form posts normally and comes back to the page.
     const reply = (body, status) => (isJson ? json(body, status) : new Response(null, { status: 303, headers: { location: `${home}#${body.ok ? 'done' : 'list'}` } }));
 

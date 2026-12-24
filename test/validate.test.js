@@ -11,3 +11,10 @@ test('business fields only on business enquiries', () => {
   assert.equal(parse({ ...ok, tipo: 'negocio', empresa: ' X\n', mensaje: 'm'.repeat(2000) }).entry.empresa, 'X');
   assert.equal(parse({ ...ok, tipo: 'negocio', mensaje: 'm'.repeat(2000) }).entry.mensaje.length, 1000);
 });
+test('keeps known languages and the chat contact, in any script', () => {
+  const zh = parse({ ...ok, idioma: 'zh', tipo: 'negocio', empresa: '上海食品', contacto: 'wx_123' }).entry;
+  assert.deepEqual([zh.idioma, zh.empresa, zh.contacto], ['zh', '上海食品', 'wx_123']);
+  assert.equal(parse({ ...ok, idioma: 'ar' }).entry.idioma, 'ar');
+  assert.equal(parse({ ...ok, idioma: 'us' }).entry.idioma, 'us');
+  assert.equal(parse({ ...ok, idioma: '../x' }).entry.idioma, 'en');
+});

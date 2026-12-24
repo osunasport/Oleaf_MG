@@ -1,6 +1,6 @@
 # Web de Oleaf
 
-Página estática en inglés (`/`) y español (`/es/`), con lista de espera. Funciona como Worker de Cloudflare, sin servicios externos ni cookies.
+Página estática con lista de espera en cinco versiones: inglés (`/`), inglés de Estados Unidos (`/us/`), español (`/es/`), árabe (`/ar/`) y chino simplificado (`/zh/`). Funciona como Worker de Cloudflare, sin servicios externos ni cookies.
 
 ## Uso diario
 
@@ -10,8 +10,9 @@ npm run dev      # construye y abre http://localhost:8787
 npm test
 ```
 
-- **Textos:** `src/content.mjs`, los dos idiomas juntos.
-- **Sección de Sierra Mágina:** está desactivada porque el aceite no tiene la denominación de origen. Solo se activa (`SHOW_ORIGIN = true`, en ese mismo archivo) si algún día se certifica.
+- **Textos:** `src/content.mjs`, todos los idiomas juntos. Cada versión tiene sus propios platos (los dibujos están en `src/plates.mjs`).
+- **Chino:** si cambias un texto en chino, ejecuta después `node tools/font-zh.mjs`; la letra solo incluye los caracteres que se usan y la construcción se para si falta alguno.
+- **Origen:** no nombres Sierra Mágina ni Jaén mientras el aceite no tenga la denominación de origen.
 - **Colores y tamaños:** principio de `src/styles.css`.
 - **Botella, aceituna y olivares en 3D:** `src/scene.js`. Si cambias algo, regenera las imágenes fijas con `node tools/posters.mjs` mientras `npm run dev` está abierto (necesita Playwright y Pillow).
 - **Vídeos:** `src/video/`, sin sonido.
@@ -35,7 +36,7 @@ npx wrangler kv key list --binding OLEAF_ESPERA --remote
 npx wrangler kv key get "correo@ejemplo.com" --binding OLEAF_ESPERA --remote
 ```
 
-Cada clave es un correo. El valor lleva la fecha, el idioma y el tipo: `casa` o `negocio` (con empresa, país y mensaje).
+Cada clave es un correo. El valor lleva la fecha, el idioma y el tipo: `casa` o `negocio` (con empresa, país, WhatsApp o WeChat y mensaje).
 
 ## Borrar un correo cuando alguien lo pida
 

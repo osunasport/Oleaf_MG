@@ -28,16 +28,22 @@ const cues = ['pointermove', 'pointerdown', 'touchstart', 'wheel', 'scroll', 'ke
 const begin = () => { cues.forEach((c) => removeEventListener(c, begin)); loadStage(); };
 cues.forEach((c) => addEventListener(c, begin, { passive: true }));
 
-/* opening sequence copy */
-const inside = $('.inside'), stepA = $('.step-a'), stepB = $('.step-b');
+/* copy that appears in step with the pinned 3D sequences: [element, fade in from, to, fade out from, to] */
+const sequences = [
+  [$('.inside'), [[$('.step-a'), -0.12, 0.02, 0.24, 0.33], [$('.step-b'), 0.36, 0.46, 1.4, 1.5]]],
+  [$('.journey'), [...document.querySelectorAll('.leg')].map((el, i) => [el, ...[[-0.1, 0.02, 0.2, 0.26], [0.29, 0.35, 0.52, 0.58], [0.62, 0.69, 1.4, 1.5]][i]])],
+];
 function steps() {
-  if (!document.documentElement.classList.contains('gl')) { for (const s of [stepA, stepB]) s.removeAttribute('style'); return; }
-  const r = inside.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
-  const p = -r.top / (r.height - innerHeight);
-  const fade = (a, b, c, d) => Math.max(0, Math.min(1, (p - a) / (b - a), (d - p) / (d - c)));
-  const set = (el, o, y) => { el.style.opacity = o; el.style.transform = `translateY(${y}px)`; el.style.visibility = o > 0.01 ? 'visible' : 'hidden'; };
-  const a = fade(-0.12, 0.02, 0.24, 0.33), b = fade(0.36, 0.46, 1.4, 1.5);
-  set(stepA, a, (1 - a) * (p < 0.15 ? 32 : -32)); set(stepB, b, (1 - b) * 32);
+  const on = document.documentElement.classList.contains('gl');
+  for (const [box, list] of sequences) {
+    if (!on) { list.forEach(([el]) => el.removeAttribute('style')); continue; }
+    const r = box.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) continue;
+    const p = -r.top / (r.height - innerHeight);
+    for (const [el, a, b, c, d] of list) {
+      const o = Math.max(0, Math.min(1, (p - a) / (b - a), (d - p) / (d - c)));
+      el.style.opacity = o; el.style.transform = `translateY(${(1 - o) * (p < (b + c) / 2 ? 32 : -32)}px)`; el.style.visibility = o > 0.01 ? 'visible' : 'hidden';
+    }
+  }
 }
 addEventListener('scroll', steps, { passive: true }); addEventListener('resize', steps);
 new MutationObserver(steps).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });

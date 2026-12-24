@@ -1,16 +1,17 @@
 // WebGL stage. One fixed canvas, two scenes:
 //   A: the bottle (hero, opening, closing) and the olive (early harvest)
-//   B: the olive groves (origin)
+//   B: the olive groves (start of the journey; the bottle, the table and the map of A are drawn over it)
 // Everything is procedural; the only artwork loaded is the brand logo.
 import {
   WebGLRenderer, Scene, PerspectiveCamera, Color, Vector2, Vector3, Group, Mesh, InstancedMesh, Object3D,
   LatheGeometry, SphereGeometry, PlaneGeometry, CircleGeometry, IcosahedronGeometry, CylinderGeometry, TubeGeometry,
-  Shape, ShapeGeometry, BoxGeometry, BufferAttribute, CatmullRomCurve3,
+  InstancedBufferAttribute, ExtrudeGeometry, QuadraticBezierCurve3, Shape, ShapeGeometry, BoxGeometry, BufferAttribute, CatmullRomCurve3,
   MeshPhysicalMaterial, MeshStandardMaterial, MeshBasicMaterial, MeshLambertMaterial, ShaderMaterial,
   CanvasTexture, SRGBColorSpace, ACESFilmicToneMapping, PMREMGenerator,
   DirectionalLight, HemisphereLight, Fog, DoubleSide, BackSide, RepeatWrapping,
 } from 'three';
 import logo from './assets/logo.json';
+import land from './assets/land.json';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const span = (v, a, b) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -294,6 +295,47 @@ function buildGroves(small) {
   return scene;
 }
 
+/* ---------- the table that is a world map ---------- */
+
+const LAID = [[-2.05, 0.35], [2.25, -0.5], [1.15, 1.6]]; const HOME = [-3.6, 37.5]; const CITIES = [[-74, 40.7], [55.3, 25.2], [121.5, 31.2]]; // New York, Dubai, Shanghai
+const DEG = 0.043; const onMap = ([lon, lat]) => [(lon - HOME[0]) * DEG, -(lat - HOME[1]) * DEG * 1.18];
+
+function buildTable() {
+  const group = new Group(); const [w, d, cx, cz] = [13.2, 12.5, 0.75, 3.8];
+  const sh = new Shape(); const r = 0.7, x0 = cx - w / 2, x1 = cx + w / 2, y0 = -cz - d / 2, y1 = -cz + d / 2;
+  sh.moveTo(x0 + r, y0); sh.lineTo(x1 - r, y0); sh.absarc(x1 - r, y0 + r, r, -Math.PI / 2, 0); sh.lineTo(x1, y1 - r); sh.absarc(x1 - r, y1 - r, r, 0, Math.PI / 2); sh.lineTo(x0 + r, y1); sh.absarc(x0 + r, y1 - r, r, Math.PI / 2, Math.PI); sh.lineTo(x0, y0 + r); sh.absarc(x0 + r, y0 + r, r, Math.PI, Math.PI * 1.5);
+  const cloth = new MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, emissive: 0x3a3a34 });
+  const top = new Mesh(new ExtrudeGeometry(sh, { depth: 0.16, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04, bevelSegments: 3, curveSegments: 16 }), cloth); top.rotation.x = -Math.PI / 2; top.position.y = -0.21; group.add(top);
+
+  const reach = { value: 0 }; // how far the map has spread from the bottle
+  const dot = new CircleGeometry(0.036, 10).rotateX(-Math.PI / 2); const far = new Float32Array(land.length);
+  const dots = new InstancedMesh(dot, new ShaderMaterial({
+    uniforms: { uReach: reach },
+    vertexShader: 'attribute float aFar; uniform float uReach; void main(){ float s=smoothstep(aFar,aFar+.9,uReach); gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position*s,1.); }',
+    fragmentShader: 'void main(){ gl_FragColor=vec4(.45,.41,.22,1.); }',
+  }), land.length);
+  const o = new Object3D(); land.forEach((p, i) => { const [x, z] = onMap(p); o.position.set(x, 0.012, z); o.updateMatrix(); dots.setMatrixAt(i, o.matrix); far[i] = Math.hypot(x, z); });
+  dot.setAttribute('aFar', new InstancedBufferAttribute(far, 1)); dots.frustumCulled = false; group.add(dots);
+
+  const dish = new MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.25, clearcoat: 0.6, side: DoubleSide }); const oil = new MeshPhysicalMaterial({ color: 0x5f9f12, roughness: 0.08, clearcoat: 1 });
+  const plateGeo = new LatheGeometry([[0, 0.02], [0.26, 0.02], [0.4, 0.075], [0.41, 0.06], [0.27, 0], [0, 0]].map(([a, b]) => new Vector2(a, b)), 48);
+  const stops = CITIES.map((c) => {
+    const [x, z] = onMap(c); const g = new Group(); g.position.set(x, 0.015, z);
+    const pool = new Mesh(new CircleGeometry(0.25, 40).rotateX(-Math.PI / 2), oil); pool.position.y = 0.035; g.add(new Mesh(plateGeo, dish), pool); group.add(g);
+    const len = Math.hypot(x, z); const curve = new QuadraticBezierCurve3(new Vector3(0, 0.35, 0), new Vector3(x * 0.5, 0.5 + len * 0.42, z * 0.5), new Vector3(x, 0.05, z));
+    const run = { value: 0 };
+    const thread = new Mesh(new TubeGeometry(curve, 70, 0.024, 8), new ShaderMaterial({ uniforms: { uRun: run }, vertexShader: 'varying float vT; void main(){ vT=uv.x; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'uniform float uRun; varying float vT; void main(){ if(vT>uRun) discard; gl_FragColor=vec4(.30,.56,.06,1.); }' }));
+    thread.frustumCulled = false; group.add(thread);
+    return { g, at: [x, z], run };
+  });
+  // the three plates laid round the bottle are the ones that travel to the cities
+  const setMap = (p, away) => {
+    reach.value = p * 9; group.children[1].visible = p > 0.001;
+    stops.forEach((s, i) => { const [ax, az] = LAID[i], [bx, bz] = s.at; s.g.position.set(mix(ax, bx, away), 0.015 + Math.sin(away * Math.PI) * 0.5, mix(az, bz, away)); s.g.scale.setScalar(mix(2.3, 1, away)); s.run.value = span(p, 0.25 + i * 0.14, 0.62 + i * 0.14); });
+  };
+  return { group, setMap };
+}
+
 /* ---------- studio light ---------- */
 
 function studio(renderer) {
@@ -310,7 +352,7 @@ function studio(renderer) {
 export function createStage(canvas) {
   const small = Math.min(innerWidth, innerHeight) < 600;
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
-  renderer.setClearColor(0, 0); renderer.toneMapping = ACESFilmicToneMapping; renderer.toneMappingExposure = 1.02;
+  renderer.setClearColor(0, 0); renderer.autoClear = false; renderer.toneMapping = ACESFilmicToneMapping; renderer.toneMappingExposure = 1.02;
 
   const A = new Scene(); A.environment = studio(renderer);
   const camA = new PerspectiveCamera(28, 1, 0.1, 60);
@@ -318,10 +360,11 @@ export function createStage(canvas) {
   const bottle = buildBottle(); const olive = buildOlive(); const flood = buildFlood();
   A.add(bottle.group, olive.group, flood.mesh);
 
-  let B = null; const camB = new PerspectiveCamera(38, 1, 0.1, 260);
+  let B = null, table = null; const camB = new PerspectiveCamera(38, 1, 0.1, 260);
 
   const sections = Object.fromEntries([...document.querySelectorAll('[data-stage]')].map((el) => [el.dataset.stage, el]));
   let W = 0, H = 0, ripe = 0, ripeNow = 0;
+  const side = document.documentElement.dir === 'rtl' ? -1 : 1; // right-to-left pages mirror the composition
   const pointer = { x: 0, y: 0, sx: 0, sy: 0 };
   addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { pointer.x = e.clientX / innerWidth - 0.5; pointer.y = e.clientY / innerHeight - 0.5; } }, { passive: true });
 
@@ -334,18 +377,40 @@ export function createStage(canvas) {
   const progress = (el) => { const r = el.getBoundingClientRect(); return clamp(-r.top / Math.max(1, r.height - H)); };
   const visible = (el) => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < H; };
 
+  // From the grove to the table to the world: the camera tilts up out of the grove, a table rises
+  // under the bottle, and the cloth turns out to be a map with oil running to three cities.
+  function journey(t, portrait) {
+    B ??= buildGroves(small); if (!table) { table = buildTable(); A.add(table.group); }
+    const p = progress(sections.journey); const lead = clamp((H - sections.journey.getBoundingClientRect().top) / H);
+    const up = span(p, 0.21, 0.42), rise = span(p, 0.2, 0.36), world = span(p, 0.55, 0.72); const fit = Math.min(1, W / H / 1.55);
+    renderer.clear();
+    if (up < 0.999) {
+      camB.position.set(mix(-3.2, 1.4, p / 0.46) + pointer.sx * 0.8, mix(10.8, 8.4, p / 0.46), mix(15, 1, p / 0.46)); camB.lookAt(mix(1, 0, p), mix(4.2, 5.2, p) + up * 78, -60);
+      renderer.toneMappingExposure = 1.0; renderer.render(B, camB); renderer.clearDepth();
+    }
+    const g = bottle.group; g.visible = true; olive.group.visible = flood.mesh.visible = bottle.oil.visible = bottle.surface.visible = false;
+    bottle.whole.visible = true; bottle.left.visible = bottle.right.visible = false; bottle.cap.position.y = 0; bottle.cap.rotation.y = 0;
+    const s = portrait ? mix(mix(0.62, 0.56, rise), 0.27, world) : mix(mix(0.92, 0.78, rise), 0.46 * fit, world);
+    const x = portrait ? mix(0, -0.36, world) : mix(1.5 * side * fit, -0.6 * fit, world), y = portrait ? mix(mix(-2.75, -2.3, rise), -1.15, world) : mix(mix(-2.75, -2.2, rise), -1.25, world);
+    const pitch = mix(mix(0.05, 0.2, rise), portrait ? 0.95 : 0.66, world);
+    // a new bottle arrives from below as the grove scrolls in
+    g.scale.setScalar(s); g.position.set(x, y - (1 - span(lead, 0.35, 1)) * 5, 0);
+    g.rotation.set(pitch + pointer.sy * 0.04, mix(-0.9, -0.12, span(p, 0, 0.3)) + pointer.sx * 0.35, 0);
+    bottle.shadow.material.uniforms.uA.value = 0.42;
+    const T = table.group; T.visible = rise > 0.001; T.scale.setScalar(portrait ? mix(0.5, 0.275, world) : mix(0.8, 0.74 * fit, world));
+    T.position.set(x, y - 0.012 - (1 - rise) * 5, 0); T.rotation.set(pitch + pointer.sy * 0.04, 0, 0); table.setMap(clamp((p - 0.6) / 0.36), world);
+    A.environmentIntensity = 0.86; key.intensity = 0.7;
+    camA.position.set(0, 0, 13); camA.lookAt(0, 0, 0); renderer.toneMappingExposure = 1.02; renderer.render(A, camA);
+  }
+
   function frame(time) {
     resize();
     const portrait = W / H < 0.85;
     const t = time / 1000;
     pointer.sx += (pointer.x - pointer.sx) * 0.06; pointer.sy += (pointer.y - pointer.sy) * 0.06; ripeNow += (ripe - ripeNow) * 0.09;
 
-    if (sections.origin && visible(sections.origin)) {
-      B ??= buildGroves(small);
-      const r = sections.origin.getBoundingClientRect(); const p = clamp((H - r.top) / (H + r.height));
-      camB.position.set(mix(-3.2, 2.6, p) + pointer.sx * 0.8, mix(10.8, 7.2, p), mix(15, -5, p)); camB.lookAt(mix(1, -1, p), mix(4.2, 5.2, p), -60);
-      renderer.toneMappingExposure = 1.0; renderer.render(B, camB); return;
-    }
+    if (sections.journey && visible(sections.journey)) { journey(t, portrait); return; }
+    if (table) table.group.visible = false;
 
     const closing = sections.closing && visible(sections.closing);
     const inside = closing ? 0 : progress(sections.inside);
@@ -372,13 +437,13 @@ export function createStage(canvas) {
     if (closing) {
       const r = sections.closing.getBoundingClientRect(); const p = clamp((H - r.top) / (H + r.height * 0.4));
       const s = portrait ? 0.62 : 1.12;
-      g.scale.setScalar(s); g.position.set(portrait ? 0 : 1.95, portrait ? -0.1 - 0 + (r.top / H) * -6.5 : -2.95, 0);
+      g.scale.setScalar(s); g.position.set(portrait ? 0 : 1.95 * side, portrait ? -0.1 - 0 + (r.top / H) * -6.5 : -2.95, 0);
       g.rotation.set(0.03, mix(-1.5, -0.24, span(p, 0.1, 0.85)) + pointer.sx * 0.5, portrait ? 0 : -0.07);
       A.environmentIntensity = 0.5; key.intensity = 0.25;
     } else {
       const s = portrait ? mix(0.66, 0.78, span(heroOut, 0.1, 0.9)) : mix(1.02, 1.0, open);
       g.scale.setScalar(s);
-      g.position.set(portrait ? 0 : -open * 1.75, (portrait ? mix(-0.95, mix(-2.45, -1.75, open), span(heroOut, 0.1, 0.9)) : -2.72) + Math.sin(t * 0.9) * 0.025, 0);
+      g.position.set(portrait ? 0 : -open * 1.75 * side, (portrait ? mix(-0.95, mix(-2.45, -1.75, open), span(heroOut, 0.1, 0.9)) : -2.72) + Math.sin(t * 0.9) * 0.025, 0);
       g.rotation.set(0.03 + pointer.sy * 0.05, mix(-0.32, 0, span(heroOut, 0, 0.9)) + pointer.sx * 0.45 * (1 - open), mix(0.05, 0, span(heroOut, 0, 0.8)));
       A.environmentIntensity = 0.86; key.intensity = 0.7;
     }
@@ -391,11 +456,11 @@ export function createStage(canvas) {
     if (olive.group.visible) {
       const ep = progress(sections.early); const s = portrait ? 0.82 : 1.42;
       olive.uniforms.uRipe.value = ripeNow; olive.group.scale.setScalar(s);
-      olive.group.position.set(portrait ? 0.1 : 1.95, (portrait ? 1.0 : -0.35) + (1 - eIn) * 6 - Math.max(0, -sections.early.getBoundingClientRect().bottom + H) / H * -6.5 + Math.sin(t * 0.8) * 0.05, 0);
+      olive.group.position.set(portrait ? 0.1 : 1.95 * side, (portrait ? 1.0 : -0.35) + (1 - eIn) * 6 - Math.max(0, -sections.early.getBoundingClientRect().bottom + H) / H * -6.5 + Math.sin(t * 0.8) * 0.05, 0);
       olive.group.rotation.set(0.12 + pointer.sy * 0.3, t * 0.12 + ep * 1.4 + pointer.sx, -0.24);
     }
     camA.position.set(0, 0, 13); camA.lookAt(0, 0, 0);
-    renderer.toneMappingExposure = 1.02; renderer.render(A, camA);
+    renderer.toneMappingExposure = 1.02; renderer.clear(); renderer.render(A, camA);
   }
 
   let live = false, raf = 0;

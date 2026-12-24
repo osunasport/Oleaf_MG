@@ -1,19 +1,23 @@
 import { build } from 'esbuild';
 import { createHash } from 'node:crypto';
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs';
-import { content, SHOW_ORIGIN } from './src/content.mjs';
+import { content } from './src/content.mjs';
 import { page, legalPage, notFound, iconSvg } from './src/template.mjs';
 
 // SITE_URL is the final public address. Without it the site builds as a preview: noindex, no canonical.
 const site = (process.env.SITE_URL ?? '').replace(/\/$/, ''); const preview = !site;
 const out = 'public'; rmSync(out, { recursive: true, force: true });
-for (const d of ['assets', 'img', 'fonts', 'es/privacidad', 'privacy']) mkdirSync(`${out}/${d}`, { recursive: true });
+const langs = Object.values(content); const file = (p) => `${p.slice(1)}index.html`;
+for (const d of ['assets', 'img', 'fonts', ...langs.map((c) => c.legal.path.slice(1))]) mkdirSync(`${out}/${d}`, { recursive: true });
 const hashed = (name, ext, data) => { const p = `/assets/${name}-${createHash('sha256').update(data).digest('hex').slice(0, 10)}.${ext}`; writeFileSync(out + p, data); return p; };
 
-for (const [f, n] of [['archivo/files/archivo-latin-standard-normal', 'archivo'], ['hanken-grotesk/files/hanken-grotesk-latin-wght-normal', 'hanken']]) cpSync(`node_modules/@fontsource-variable/${f}.woff2`, `${out}/fonts/${n}.woff2`);
+for (const [f, n] of [['archivo/files/archivo-latin-standard-normal', 'archivo'], ['hanken-grotesk/files/hanken-grotesk-latin-wght-normal', 'hanken'], ['readex-pro/files/readex-pro-arabic-wght-normal', 'readex-ar']]) cpSync(`node_modules/@fontsource-variable/${f}.woff2`, `${out}/fonts/${n}.woff2`);
+cpSync('src/fonts/noto-zh.woff2', `${out}/fonts/noto-zh.woff2`);
+// The Chinese font only carries the characters in use: stop if the copy has gained new ones.
+const have = new Set(readFileSync('src/fonts/noto-zh.txt', 'utf8')); const lost = [...new Set(JSON.stringify(content.zh) + content.zh.name)].filter((ch) => ch > '\u2e7f' && !have.has(ch));
+if (lost.length) throw new Error(`Missing in the Chinese font: ${lost.join('')}. Run: node tools/font-zh.mjs`);
 if (existsSync('src/img')) cpSync('src/img', `${out}/img`, { recursive: true });
 cpSync('src/video', `${out}/video`, { recursive: true });
-if (!SHOW_ORIGIN) rmSync(`${out}/img/groves.webp`, { force: true });
 writeFileSync(`${out}/img/icon.svg`, iconSvg);
 
 const bundle = async (entry, opts = {}) => (await build({ entryPoints: [entry], bundle: true, minify: true, write: false, format: 'esm', target: 'es2022', legalComments: 'none', ...opts })).outputFiles[0].contents;
@@ -22,12 +26,10 @@ const stamp = readFileSync('src/styles.css', 'utf8').split('\n').slice(0, 2).joi
 const a = { site, preview, font: '/fonts/archivo.woff2', css: hashed('site', 'css', `${stamp}\n${Buffer.from(css)}`), js: hashed('app', 'js', await bundle('src/app.js')), scene: hashed('scene', 'js', await bundle('src/scene.js')) };
 
 const put = (p, html) => writeFileSync(`${out}/${p}`, html);
-put('index.html', page(content.en, a)); put('es/index.html', page(content.es, a));
-put('privacy/index.html', legalPage(content.en, a)); put('es/privacidad/index.html', legalPage(content.es, a));
-put('404.html', notFound(content.en, a)); put('es/404.html', notFound(content.es, a));
+for (const c of langs) { put(file(c.path), page(c, a)); put(file(c.legal.path), legalPage(c, a)); put(`${c.path.slice(1)}404.html`, notFound(c, a)); }
 
 put('robots.txt', preview ? 'User-agent: *\nDisallow: /\n' : `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${site}/sitemap.xml\n`);
-if (!preview) put('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['/', '/es/', '/privacy/', '/es/privacidad/'].map((p) => `<url><loc>${site}${p}</loc></url>`).join('')}</urlset>\n`);
+if (!preview) put('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${langs.flatMap((c) => [c.path, c.legal.path]).map((p) => `<url><loc>${site}${p}</loc></url>`).join('')}</urlset>\n`);
 put('_headers', `/*
   Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'; upgrade-insecure-requests
   X-Content-Type-Options: nosniff
