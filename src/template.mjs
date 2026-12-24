@@ -9,6 +9,17 @@ const langs = Object.values(content); const tag = (l) => l.html ?? l.lang;
 // Fonts for the first paint of each script
 const faces = { ar: '/fonts/readex-ar.woff2', zh: '/fonts/noto-zh.woff2' };
 
+// Structured data. No Product entry: there is nothing on sale, so there is no honest price or stock to declare.
+function graph(c, a) {
+  const url = (p) => (a.preview ? undefined : a.site + p); const id = (x) => `${a.site}/#${x}`; const lang = tag(c);
+  return { '@context': 'https://schema.org', '@graph': [
+    { '@type': 'Organization', '@id': id('org'), name: 'Oleaf', legalName: 'TERRA OIL S.L.', description: c.description, url: url('/'), logo: url('/img/og.png'), knowsAbout: ['Extra virgin olive oil', 'Picual olive variety', 'Early-harvest olive oil'] },
+    { '@type': 'WebSite', '@id': id('site'), name: 'Oleaf', url: url('/'), publisher: { '@id': id('org') }, inLanguage: langs.map(tag) },
+    { '@type': ['WebPage', 'FAQPage'], '@id': `${a.site}${c.path}#page`, name: c.title, description: c.description, url: url(c.path), inLanguage: lang, isPartOf: { '@id': id('site') }, about: { '@id': id('org') }, primaryImageOfPage: url('/img/og.png'),
+      mainEntity: c.faq.items.map(([q, t]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: t } })) },
+  ] };
+}
+
 function head(c, a, { title, description, path, legal }) {
   const abs = (p) => a.site + p;
   const alt = (l) => abs(legal ? l.legal.path : l.path);
@@ -35,15 +46,15 @@ ${langs.map((l) => `<link rel="alternate" hreflang="${tag(l)}" href="${alt(l)}">
 <link rel="icon" href="/img/icon.svg" type="image/svg+xml">
 <link rel="preload" href="${faces[c.lang] ?? a.font}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${a.css}">
-${legal ? '' : `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'Organization', name: 'Oleaf', description, ...(a.preview ? {} : { url: abs('/'), logo: abs('/img/icon.svg') }) })}</script>
+${legal ? '' : `<script type="application/ld+json">${JSON.stringify(graph(c, a)).replace(/</g, '\\u003c')}</script>
 <script type="module" src="${a.js}"></script>`}
 </head>`;
 }
 
 const langLinks = (c, legal) => langs.map((l) => `<a class="link" href="${legal ? l.legal.path : l.path}" hreflang="${tag(l)}" lang="${tag(l)}" dir="${l.dir}"${l === c ? ' aria-current="true"' : ''}>${l.name}</a>`).join('');
-const header = (c, legal) => `<header class="nav"><a class="nav-brand" href="${c.path}">${mark('mark', 'Oleaf')}</a><nav aria-label="${c.main}"><details class="langs"><summary><span class="vh">${c.languages}: </span>${[c, ...langs.filter((l) => l !== c && !['es', 'us'].includes(l.lang))].slice(0, 3).map((l) => `<span lang="${tag(l)}">${l.short}</span>`).join(' ')}</summary><div class="langs-list">${langLinks(c, legal)}</div></details><a class="link nav-cta" href="${c.path}#list">${c.nav}</a></nav></header>`;
+const header = (c, legal) => `<header class="nav"><a class="nav-brand" href="${c.path}">${mark('mark', 'Oleaf')}</a><nav aria-label="${c.main}"><details class="langs"><summary><span class="vh">${c.languages}: </span>${[c, ...langs.filter((l) => l !== c && !(c.lang === 'us' ? ['es', 'en'] : ['es', 'us']).includes(l.lang))].slice(0, 3).map((l) => `<span lang="${tag(l)}">${l.short}</span>`).join(' ')}</summary><div class="langs-list">${langLinks(c, legal)}</div></details><a class="link nav-cta" href="${c.path}#list">${c.nav}</a></nav></header>`;
 const footer = (c, legal) => `<footer class="foot"><p>${c.foot.line}</p><nav aria-label="${c.languages}">${langLinks(c, legal)}</nav><nav aria-label="${c.foot.privacy}"><a class="link" href="${c.legal.path}">${c.foot.privacy}</a><a class="link" href="${c.legal.path}#cookies">${c.foot.cookies}</a></nav></footer>`;
-const poster = (name, w, h, cls, eager) => `<img class="poster ${cls}" src="/img/${name}.webp" width="${w}" height="${h}" alt="" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
+const poster = (name, w, h, cls, eager, alt = '') => `<img class="poster ${cls}" src="/img/${name}.webp" width="${w}" height="${h}" alt="${alt}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
 
 export function page(c, a) {
   const f = c.form;
@@ -56,9 +67,9 @@ ${header(c)}
 
 <section class="hero" data-stage="hero">
   ${mark('giant')}
-  ${poster('bottle', 616, 919, 'poster-hero', true)}
+  ${poster('bottle', 616, 919, 'poster-hero', true, c.alt)}
   <div class="hero-copy">
-    <div class="hero-head"><p class="label">${c.hero.label}</p><h1>${c.hero.h}</h1></div>
+    <h1 class="hero-head"><span class="label">${c.hero.label}</span> <span class="hero-h">${c.hero.h}</span></h1>
     <div class="hero-act"><p class="lede">${c.hero.p}</p><a class="btn" href="#list">${c.hero.cta}</a><p class="note">${c.hero.note}</p></div>
   </div>
 </section>
@@ -125,6 +136,12 @@ ${header(c)}
   </div>
 </section>
 
+<section class="faq" id="faq">
+  <div class="wrap faq-grid"><h2>${c.faq.h}</h2>
+    <div class="faq-list">${c.faq.items.map(([q, t], i) => `<details${i ? '' : ' open'}><summary><h3>${q}</h3></summary><p>${t}</p></details>`).join('')}</div>
+  </div>
+</section>
+
 <section class="closing" id="list" data-stage="closing">
   <div class="wrap closing-grid">
     <div class="closing-form">
@@ -132,7 +149,7 @@ ${header(c)}
       <p class="lede only-home">${f.p}</p><p class="lede only-trade">${f.tradeP}</p>
       <p class="done" id="done" tabindex="-1">${f.ok}</p>
       <form id="wait" action="/api/espera" method="post" data-err="${f.err}" data-email="${f.badEmail}" data-consent="${f.needConsent}" data-wait="${f.wait}" data-sending="${f.sending}">
-        <input type="hidden" name="idioma" value="${c.lang}">
+        <input type="hidden" name="idioma" value="${c.lang}"><input type="hidden" name="campana">
         <fieldset class="who"><legend>${f.who}</legend>
           ${(f.tradeFirst ? [['negocio', f.trade], ['casa', f.home]] : [['casa', f.home], ['negocio', f.trade]]).map(([v, t], i) => `<label><input type="radio" name="tipo" value="${v}"${i ? '' : ' checked'}><span>${t}</span></label>`).join('')}
         </fieldset>

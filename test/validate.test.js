@@ -18,3 +18,4 @@ test('keeps known languages and the chat contact, in any script', () => {
   assert.equal(parse({ ...ok, idioma: 'us' }).entry.idioma, 'us');
   assert.equal(parse({ ...ok, idioma: '../x' }).entry.idioma, 'en');
 });
+test('notes the ad campaign when there is one', () => { assert.equal(parse({ ...ok, campana: 'google / cpc / uae' }).entry.campana, 'google / cpc / uae'); assert.equal('campana' in parse({ ...ok, campana: '' }).entry, false); });

@@ -29,7 +29,9 @@ const put = (p, html) => writeFileSync(`${out}/${p}`, html);
 for (const c of langs) { put(file(c.path), page(c, a)); put(file(c.legal.path), legalPage(c, a)); put(`${c.path.slice(1)}404.html`, notFound(c, a)); }
 
 put('robots.txt', preview ? 'User-agent: *\nDisallow: /\n' : `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${site}/sitemap.xml\n`);
-if (!preview) put('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${langs.flatMap((c) => [c.path, c.legal.path]).map((p) => `<url><loc>${site}${p}</loc></url>`).join('')}</urlset>\n`);
+if (!preview) put('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${[(c) => c.path, (c) => c.legal.path].flatMap((p) => langs.map((c) => `<url><loc>${site}${p(c)}</loc>${langs.map((l) => `<xhtml:link rel="alternate" hreflang="${l.html ?? l.lang}" href="${site}${p(l)}"/>`).join('')}<xhtml:link rel="alternate" hreflang="x-default" href="${site}${p(content.en)}"/></url>`)).join('')}</urlset>\n`);
+// Plain-text summary for AI assistants: the same facts as the pages, nothing extra.
+if (!preview) put('llms.txt', `# Oleaf\n\n> ${content.en.description}\n\n- Product: early-harvest Picual extra virgin olive oil from Spain, 500 ml (16.9 fl oz) opaque white bottle\n- Company: TERRA OIL S.L., Albolote (Granada), Spain\n- Availability: no bottles for sale right now; waiting list and trade enquiries through the form\n\n## Pages\n\n${langs.map((c) => `- [${c.name}](${site}${c.path}): ${c.description}`).join('\n')}\n\n${langs.map((c) => `## FAQ (${c.name})\n\n${c.faq.items.map(([q, t]) => `### ${q}\n\n${t}`).join('\n\n')}`).join('\n\n')}\n`);
 put('_headers', `/*
   Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'; upgrade-insecure-requests
   X-Content-Type-Options: nosniff

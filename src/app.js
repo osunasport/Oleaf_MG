@@ -25,7 +25,9 @@ async function loadStage() {
 }
 // The still image already shows the same bottle, so the 3D engine waits for the first sign of interest.
 const cues = ['pointermove', 'pointerdown', 'touchstart', 'wheel', 'scroll', 'keydown'];
-const begin = () => { cues.forEach((c) => removeEventListener(c, begin)); loadStage(); };
+const begin = (e) => {
+  if (e.type === 'scroll' && scrollY < 8) return; // right-to-left pages can fire a scroll event on load
+  cues.forEach((c) => removeEventListener(c, begin)); loadStage(); };
 cues.forEach((c) => addEventListener(c, begin, { passive: true }));
 
 /* copy that appears in step with the pinned 3D sequences: [element, fade in from, to, fade out from, to] */
@@ -69,6 +71,8 @@ new IntersectionObserver(([e]) => { seen = e.isIntersecting; roll(); }, { thresh
 /* waiting list */
 const form = $('#wait'), status = $('.status', form), btn = $('button', form), done = $('#done');
 form.noValidate = true;
+// Which ad brought this enquiry: read from the link itself, no cookies and nothing kept in the browser.
+const utm = new URLSearchParams(location.search); form.elements.campana.value = ['utm_source', 'utm_medium', 'utm_campaign'].map((k) => utm.get(k)).filter(Boolean).join(' / ').slice(0, 120);
 const fail = (msg, field) => { status.textContent = msg; if (field) { field.setAttribute('aria-invalid', 'true'); field.focus(); } };
 form.addEventListener('input', (e) => e.target.removeAttribute('aria-invalid'));
 form.addEventListener('submit', async (e) => {

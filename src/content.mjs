@@ -1,8 +1,8 @@
 // All copy lives here. Never name a growing region (Sierra Mágina, Jaén) unless the oil is certified under its PDO.
+import { faq, seo } from './faq.mjs';
+
 const en = {
     lang: 'en', dir: 'ltr', name: 'English', short: 'EN', path: '/', locale: 'en_GB', main: 'Main', languages: 'Languages',
-    title: 'Oleaf, early-harvest Picual extra virgin olive oil',
-    description: 'Oleaf is an early-harvest Picual extra virgin olive oil from Spain, made in short runs. Join the list for the next harvest.',
     skip: 'Skip to content', nav: 'Notify me',
     hero: { label: 'Extra virgin olive oil', h: 'The oil that takes its time.', p: 'Oleaf is an early-harvest Picual, made in short runs.', cta: 'Tell me about the next harvest', note: 'There are no bottles for sale right now.' },
     inside: { a: { h: 'White outside.', p: 'A bottle painted white, a label in black and gold. No more decoration than it needs.' }, b: { h: 'Green gold inside.', p: 'Light is hard on olive oil. An opaque bottle keeps it in the dark until you pour.' } },
@@ -21,16 +21,14 @@ const en = {
       consentTrade: 'I agree that Oleaf may use these details only to reply to my enquiry and tell me about the next harvest. I can ask for them to be deleted whenever I like.',
       submit: 'Join the list', submitTrade: 'Send enquiry', sending: 'Sending', ok: 'Done. We will write when there are bottles.', err: 'We could not save it. Try again in a few minutes.', badEmail: 'Check the email address.', needConsent: 'Tick the box so we can write to you.', wait: 'Wait half a minute and try again.', trap: 'Leave this field empty' },
     foot: { line: 'Oleaf, extra virgin olive oil', privacy: 'Privacy', cookies: 'Cookies' },
-    legal: { path: '/privacy/', title: 'Legal, privacy and cookies', back: 'Back to Oleaf', privacy: ['TERRA OIL S.L., the company behind Oleaf, runs this website and is responsible for the details you leave on it. Tax number (NIF): B16935843. Registered office: C/ Víznar 3-1, 18220 Albolote, Granada, Spain. Entered in the Granada Companies Register.', 'We only keep what you leave in the form, with your consent: your email and, if you write on behalf of a business, the company, country, WhatsApp or WeChat contact and message. We use it to tell you once about the next harvest or to reply to your enquiry. We do not sell it or pass it on. It is stored with Cloudflare, the company that hosts this website for us.', 'To stop automated sign-ups we keep a scrambled code derived from your IP address for one minute. It is then deleted.', 'You can ask us to delete your details by replying to any message from us or by writing to us again through the form. You can also ask to see or correct them, and complain to the Spanish data protection agency (AEPD).'], cookies: 'This website does not use cookies.' },
+    legal: { path: '/privacy/', title: 'Legal, privacy and cookies', back: 'Back to Oleaf', privacy: ['TERRA OIL S.L., the company behind Oleaf, runs this website and is responsible for the details you leave on it. Tax number (NIF): B16935843. Registered office: C/ Víznar 3-1, 18220 Albolote, Granada, Spain. Entered in the Granada Companies Register.', 'We only keep what you leave in the form, with your consent: your email and, if you write on behalf of a business, the company, country, WhatsApp or WeChat contact and message. We use it to tell you once about the next harvest or to reply to your enquiry. If you came from an ad, we also note which campaign it was. We do not sell it or pass it on. It is stored with Cloudflare, the company that hosts this website for us.', 'To stop automated sign-ups we keep a scrambled code derived from your IP address for one minute. It is then deleted.', 'You can ask us to delete your details by replying to any message from us or by writing to us again through the form. You can also ask to see or correct them, and complain to the Spanish data protection agency (AEPD).'], cookies: 'This website does not use cookies.' },
     notFound: { h: 'Nothing pressed here.', p: 'This page does not exist.' },
   };
 
 // United States: American spelling and table, small-batch and farm-to-table vocabulary.
 const us = {
   ...en, lang: 'us', html: 'en-US', name: 'English (US)', short: 'US', path: '/us/', locale: 'en_US',
-  title: 'Oleaf, early-harvest Picual extra virgin olive oil',
-  description: 'Oleaf is an early-harvest Picual extra virgin olive oil from Spain, made in small batches. Join the waitlist for the next harvest.',
-  nav: 'Join the waitlist',
+  nav: 'Waitlist',
   hero: { label: 'Extra virgin olive oil', h: 'The oil that takes its time.', p: 'An early-harvest Picual from Spain, made in small batches.', cta: 'Join the waitlist', note: 'There are no bottles for sale right now.' },
   early: { label: 'Early harvest', h: 'Picked green, on purpose.', p: 'Wait, and an olive gives more oil. Pick early, and it gives more character. Slide to see the difference.', range: 'Ripeness of the olive',
     stages: [['Green', 'Less oil in every olive, and the boldest flavor. This is when Oleaf is picked.'], ['Turning', 'The skin turns purple. There is more oil, and the green notes start to soften.'], ['Ripe', 'The most oil and the mildest taste. Easier to make, easier to forget.']] },
@@ -48,8 +46,6 @@ export const content = {
   en, us,
   es: {
     lang: 'es', dir: 'ltr', name: 'Español', short: 'ES', path: '/es/', locale: 'es_ES', main: 'Principal', languages: 'Idiomas',
-    title: 'Oleaf, aceite de oliva virgen extra picual temprano',
-    description: 'Oleaf es un aceite de oliva virgen extra picual de cosecha temprana, en tiradas cortas. Apúntate para la próxima cosecha.',
     skip: 'Ir al contenido', nav: 'Avísame',
     hero: { label: 'Aceite de oliva virgen extra', h: 'El aceite que se hace despacio.', p: 'Oleaf es un picual de cosecha temprana, en tiradas cortas.', cta: 'Avísame de la próxima cosecha', note: 'Ahora mismo no hay botellas a la venta.' },
     inside: { a: { h: 'Blanca por fuera.', p: 'Una botella pintada en blanco y una etiqueta transparente en negro y dorado. Sin adornos de más: lo importante va dentro.' }, b: { h: 'Verde por dentro.', p: 'La luz estropea el aceite. Una botella opaca lo mantiene a oscuras hasta que lo sirves.' } },
@@ -68,14 +64,12 @@ export const content = {
       consentTrade: 'Acepto que Oleaf use estos datos solo para responder a mi consulta y avisarme de la próxima cosecha. Puedo pedir que los borren cuando quiera.',
       submit: 'Apuntarme', submitTrade: 'Enviar consulta', sending: 'Enviando', ok: 'Hecho. Te escribiremos cuando haya botellas.', err: 'No hemos podido guardarlo. Prueba de nuevo en unos minutos.', badEmail: 'Revisa la dirección de correo.', needConsent: 'Marca la casilla para que podamos escribirte.', wait: 'Espera medio minuto y prueba de nuevo.', trap: 'Deja este campo vacío' },
     foot: { line: 'Oleaf · Aceite de oliva virgen extra', privacy: 'Privacidad', cookies: 'Cookies' },
-    legal: { path: '/es/privacidad/', title: 'Aviso legal, privacidad y cookies', back: 'Volver a Oleaf', privacy: ['TERRA OIL S.L., la empresa que está detrás de Oleaf, es la titular de esta web y la responsable de los datos que dejas en ella. NIF: B16935843. Domicilio social: C/ Víznar 3-1, 18220 Albolote (Granada). Inscrita en el Registro Mercantil de Granada.', 'Solo guardamos lo que nos dejas en el formulario, con tu consentimiento: el correo y, si escribes en nombre de un negocio, la empresa, el país, el contacto de WhatsApp o WeChat y el mensaje. Lo usamos para avisarte una vez de la próxima cosecha o para responder a tu consulta. No lo vendemos ni lo cedemos. Se guarda en Cloudflare, la empresa que aloja esta web por nosotros.', 'Para evitar altas automáticas guardamos durante un minuto un código cifrado a partir de tu dirección IP. Después se borra.', 'Puedes pedir que borremos tus datos respondiendo a cualquier mensaje nuestro o volviendo a escribirnos desde el formulario. También puedes pedir verlos o corregirlos, y reclamar ante la Agencia Española de Protección de Datos (AEPD).'], cookies: 'Esta web no usa cookies.' },
+    legal: { path: '/es/privacidad/', title: 'Aviso legal, privacidad y cookies', back: 'Volver a Oleaf', privacy: ['TERRA OIL S.L., la empresa que está detrás de Oleaf, es la titular de esta web y la responsable de los datos que dejas en ella. NIF: B16935843. Domicilio social: C/ Víznar 3-1, 18220 Albolote (Granada). Inscrita en el Registro Mercantil de Granada.', 'Solo guardamos lo que nos dejas en el formulario, con tu consentimiento: el correo y, si escribes en nombre de un negocio, la empresa, el país, el contacto de WhatsApp o WeChat y el mensaje. Lo usamos para avisarte una vez de la próxima cosecha o para responder a tu consulta. Si llegaste desde un anuncio, anotamos también de qué campaña. No lo vendemos ni lo cedemos. Se guarda en Cloudflare, la empresa que aloja esta web por nosotros.', 'Para evitar altas automáticas guardamos durante un minuto un código cifrado a partir de tu dirección IP. Después se borra.', 'Puedes pedir que borremos tus datos respondiendo a cualquier mensaje nuestro o volviendo a escribirnos desde el formulario. También puedes pedir verlos o corregirlos, y reclamar ante la Agencia Española de Protección de Datos (AEPD).'], cookies: 'Esta web no usa cookies.' },
     notFound: { h: 'Aquí no hay nada prensado.', p: 'Esta página no existe.' },
   },
   // Gulf market. Polite plural address; dishes, coffee and gifting replace the European references. Avoid drawing alcohol or pork.
   ar: {
     lang: 'ar', dir: 'rtl', name: 'العربية', short: 'عربي', path: '/ar/', locale: 'ar_AE', main: 'الرئيسية', languages: 'اللغات',
-    title: 'Oleaf، زيت زيتون بكر ممتاز من القطاف المبكر',
-    description: 'Oleaf زيت زيتون بكر ممتاز من إسبانيا، من صنف بيكوال ومن القطاف المبكر، يُنتج بكميات محدودة. نرحّب بالمستوردين والمتاجر والمطاعم.',
     skip: 'الانتقال إلى المحتوى', nav: 'تواصلوا معنا',
     hero: { label: 'زيت زيتون بكر ممتاز', h: 'زيتٌ يأخذ وقته.', p: 'زيت بيكوال إسباني من القطاف المبكر، بكميات محدودة.', cta: 'تواصلوا معنا', note: 'لا تتوفر زجاجات للبيع حاليًا.' },
     inside: { a: { h: 'أبيض من الخارج.', p: 'زجاجة مطلية بالأبيض وملصق بالأسود والذهبي. أناقة هادئة تليق بالمائدة وبالإهداء.' }, b: { h: 'ذهب أخضر من الداخل.', p: 'الضوء يضرّ زيت الزيتون. الزجاجة المعتمة تحميه حتى لحظة السكب.' } },
@@ -94,14 +88,12 @@ export const content = {
       consentTrade: 'أوافق على أن يستخدم Oleaf هذه البيانات فقط للرد على استفساري وإخباري بالموسم القادم. ويمكنني طلب حذفها متى شئت.',
       submit: 'التسجيل في القائمة', submitTrade: 'إرسال', sending: 'جارٍ الإرسال', ok: 'وصلتنا بياناتكم، شكرًا لكم. سنتواصل معكم.', err: 'تعذّر الحفظ. يُرجى المحاولة بعد دقائق.', badEmail: 'يُرجى التحقق من البريد الإلكتروني.', needConsent: 'يُرجى تحديد مربع الموافقة لنتمكن من التواصل معكم.', wait: 'يُرجى الانتظار نصف دقيقة ثم المحاولة من جديد.', trap: 'اتركوا هذا الحقل فارغًا' },
     foot: { line: 'Oleaf، زيت زيتون بكر ممتاز', privacy: 'الخصوصية', cookies: 'ملفات تعريف الارتباط' },
-    legal: { path: '/ar/privacy/', title: 'المعلومات القانونية والخصوصية', back: 'العودة إلى Oleaf', privacy: ['شركة TERRA OIL S.L. هي الشركة المالكة لعلامة Oleaf وهذا الموقع، وهي المسؤولة عن البيانات التي تتركونها فيه. الرقم الضريبي (NIF): <bdi>B16935843</bdi>. المقر المسجّل: <bdi>C/ Víznar 3-1, 18220 Albolote (Granada)</bdi>، إسبانيا. مسجّلة في السجل التجاري في غرناطة.', 'لا نحتفظ إلا بما تتركونه في النموذج، وبموافقتكم: البريد الإلكتروني، وإذا كتبتم باسم شركة، اسم الشركة والبلد ورقم واتساب والرسالة. نستخدم ذلك لإخباركم مرة واحدة بالموسم القادم أو للرد على استفساركم. لا نبيع البيانات ولا نشاركها. وهي محفوظة لدى Cloudflare، الشركة التي تستضيف هذا الموقع لنا، خارج دولة الإمارات العربية المتحدة.', 'لمنع التسجيل الآلي، نحتفظ لمدة دقيقة واحدة برمز مشفّر مشتق من عنوان IP الخاص بكم، ثم يُحذف.', 'يمكنكم طلب حذف بياناتكم بالرد على أي رسالة منا أو بالكتابة إلينا مجددًا عبر النموذج. ويمكنكم أيضًا طلب الاطلاع عليها أو تصحيحها، وتقديم شكوى إلى الوكالة الإسبانية لحماية البيانات (AEPD).'], cookies: 'لا يستخدم هذا الموقع ملفات تعريف الارتباط.' },
+    legal: { path: '/ar/privacy/', title: 'المعلومات القانونية والخصوصية', back: 'العودة إلى Oleaf', privacy: ['شركة TERRA OIL S.L. هي الشركة المالكة لعلامة Oleaf وهذا الموقع، وهي المسؤولة عن البيانات التي تتركونها فيه. الرقم الضريبي (NIF): <bdi>B16935843</bdi>. المقر المسجّل: <bdi>C/ Víznar 3-1, 18220 Albolote (Granada)</bdi>، إسبانيا. مسجّلة في السجل التجاري في غرناطة.', 'لا نحتفظ إلا بما تتركونه في النموذج، وبموافقتكم: البريد الإلكتروني، وإذا كتبتم باسم شركة، اسم الشركة والبلد ورقم واتساب والرسالة. نستخدم ذلك لإخباركم مرة واحدة بالموسم القادم أو للرد على استفساركم. وإذا وصلتم عبر إعلان، نسجّل أيضًا اسم الحملة. لا نبيع البيانات ولا نشاركها. وهي محفوظة لدى Cloudflare، الشركة التي تستضيف هذا الموقع لنا، خارج دولة الإمارات العربية المتحدة.', 'لمنع التسجيل الآلي، نحتفظ لمدة دقيقة واحدة برمز مشفّر مشتق من عنوان IP الخاص بكم، ثم يُحذف.', 'يمكنكم طلب حذف بياناتكم بالرد على أي رسالة منا أو بالكتابة إلينا مجددًا عبر النموذج. ويمكنكم أيضًا طلب الاطلاع عليها أو تصحيحها، وتقديم شكوى إلى الوكالة الإسبانية لحماية البيانات (AEPD).'], cookies: 'لا يستخدم هذا الموقع ملفات تعريف الارتباط.' },
     notFound: { h: 'لا شيء معصور هنا.', p: 'هذه الصفحة غير موجودة.' },
   },
   // Mainland China. No absolute superlatives (Advertising Law, art. 9), no health claims. Regenerate the font after editing: node tools/font-zh.mjs
   zh: {
     lang: 'zh', html: 'zh-Hans', dir: 'ltr', name: '中文', short: '中文', path: '/zh/', locale: 'zh_CN', main: '主导航', languages: '语言',
-    title: 'Oleaf 早收皮夸尔特级初榨橄榄油',
-    description: 'Oleaf 是来自西班牙的早收皮夸尔特级初榨橄榄油，小批量生产。欢迎进口商、零售商和餐厅与我们联系。',
     skip: '跳到正文', nav: '联系我们',
     hero: { label: '特级初榨橄榄油', h: '好油，不赶时间。', p: '西班牙早收皮夸尔（Picual）橄榄油，小批量生产。', cta: '联系我们', note: '目前暂无现货。' },
     inside: { a: { h: '外如白瓷。', p: '瓶身漆成白色，标签只用黑与金。简洁而体面，自用、赠礼皆宜。' }, b: { h: '内藏绿金。', p: '光照会损伤橄榄油。不透光的瓶身让油一直避光，直到您倒出的那一刻。' } },
@@ -120,7 +112,8 @@ export const content = {
       consentTrade: '我同意 Oleaf 仅为回复我的咨询和通知我下一季新油而使用这些信息，并将其保存在中国大陆以外。我可以随时要求删除。',
       submit: '加入名单', submitTrade: '发送', sending: '正在发送', ok: '已收到，谢谢。我们会与您联系。', err: '暂时无法保存，请几分钟后再试。', badEmail: '请检查邮箱地址。', needConsent: '请先勾选同意，我们才能联系您。', wait: '请等半分钟再试。', trap: '此栏请留空' },
     foot: { line: 'Oleaf 特级初榨橄榄油', privacy: '隐私', cookies: 'Cookie' },
-    legal: { path: '/zh/privacy/', title: '法律信息与隐私', back: '返回 Oleaf', privacy: ['TERRA OIL S.L. 是 Oleaf 背后的公司，也是本网站的所有者，对您在此留下的信息负责。税号（NIF）：B16935843。注册地址：C/ Víznar 3-1, 18220 Albolote (Granada)，西班牙。已在格拉纳达商业登记处登记。', '经您同意，我们只保存您在表单中填写的内容：邮箱；如果您代表企业填写，还包括公司、国家或地区、微信号和留言。我们只用它通知您一次下一季新油，或回复您的咨询。我们不会出售或转让。信息由为本网站提供托管服务的 Cloudflare 保存，位于中国大陆以外。', '为防止自动注册，我们会把由您的 IP 地址生成的加密代码保存一分钟，随后删除。', '您可以回复我们的任何邮件，或再次通过表单联系我们，要求删除您的信息。您也可以要求查看或更正，并可向西班牙数据保护局（AEPD）投诉。'], cookies: '本网站不使用 Cookie。' },
+    legal: { path: '/zh/privacy/', title: '法律信息与隐私', back: '返回 Oleaf', privacy: ['TERRA OIL S.L. 是 Oleaf 背后的公司，也是本网站的所有者，对您在此留下的信息负责。税号（NIF）：B16935843。注册地址：C/ Víznar 3-1, 18220 Albolote (Granada)，西班牙。已在格拉纳达商业登记处登记。', '经您同意，我们只保存您在表单中填写的内容：邮箱；如果您代表企业填写，还包括公司、国家或地区、微信号和留言。我们只用它通知您一次下一季新油，或回复您的咨询。如果您通过广告访问，我们还会记录广告活动名称。我们不会出售或转让。信息由为本网站提供托管服务的 Cloudflare 保存，位于中国大陆以外。', '为防止自动注册，我们会把由您的 IP 地址生成的加密代码保存一分钟，随后删除。', '您可以回复我们的任何邮件，或再次通过表单联系我们，要求删除您的信息。您也可以要求查看或更正，并可向西班牙数据保护局（AEPD）投诉。'], cookies: '本网站不使用 Cookie。' },
     notFound: { h: '这里什么也没榨出来。', p: '此页面不存在。' },
   },
 };
+for (const c of Object.values(content)) { [c.title, c.description, c.alt] = seo[c.lang]; c.faq = faq[c.lang]; }

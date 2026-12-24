@@ -9,6 +9,7 @@ export function parse(raw, now = new Date()) {
   if (email.length > 254 || !EMAIL.test(email)) return { error: 'correo' };
   if (raw.consentimiento !== 'si') return { error: 'consentimiento' };
   const entry = { fecha: now.toISOString(), idioma: LANGS.includes(raw.idioma) ? raw.idioma : 'en', tipo: raw.tipo === 'negocio' ? 'negocio' : 'casa' };
+  const campana = text(raw.campana, 120); if (campana) entry.campana = campana;
   if (entry.tipo === 'negocio') for (const [k, max] of [['empresa', 120], ['pais', 80], ['contacto', 60], ['mensaje', 1000]]) { const v = text(raw[k], max); if (v) entry[k] = v; }
   return { email, entry };
 }

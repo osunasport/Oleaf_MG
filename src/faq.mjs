@@ -1,0 +1,67 @@
+// Questions people actually ask in each market. Only facts we can stand behind: no health claims, no analyses, no certificates.
+export const faq = {
+  en: { h: 'Questions, answered.', items: [
+    ['What is early-harvest olive oil?', 'It is oil pressed from olives picked while they are still green, at the start of the season. Green olives give less oil than ripe ones, but the flavour is more intense: fruity, bitter and peppery.'],
+    ['Why is Oleaf so green?', 'Because olives picked early are full of chlorophyll, and some of it passes into the fresh oil. The green softens with time. Colour alone does not tell you how good an oil is, which is why professional tasters use tinted glasses.'],
+    ['What does Picual olive oil taste like?', 'Picual is one of the main olive varieties in Spain. Picked early, it usually gives an oil with notes of cut leaf and green tomato, a clear bitterness and a peppery finish.'],
+    ['Is it normal for olive oil to be bitter and to catch in the throat?', 'Yes. Bitterness and pepperiness are natural in fresh extra virgin olive oil, and stronger when the olives are picked early. Tasters count them as virtues, not faults.'],
+    ['What does extra virgin mean?', 'It is the top legal category for olive oil. The oil is obtained from olives by mechanical means only, has no taste defects and has a free acidity of no more than 0.8%.'],
+    ['Can I cook with it?', 'You can, but an early-harvest oil shows best raw or added at the end: on toast, tomato, beans, soup or grilled fish.'],
+    ['How should I store olive oil?', 'Away from light and heat, with the cap closed. Oleaf comes in an opaque white bottle, which keeps the light out. Use it while it is fresh.'],
+    ['Where can I buy Oleaf?', 'There are no bottles for sale right now. Join the list and we will write to you once, when the next harvest is ready.'],
+    ['Do you work with importers and distributors?', 'Yes. Choose “For my business” in the form, tell us your country and what you need, and we will reply. The bottle holds 500 ml.'],
+  ] },
+  us: { h: 'Good questions.', items: [
+    ['What is early-harvest olive oil?', 'It is oil made from olives picked green, at the start of the season. Green olives give less oil than ripe ones, but the flavor is bolder: grassy, bitter and peppery.'],
+    ['What is a finishing olive oil?', 'It is an oil you add at the end, off the heat, so you can taste it. Early-harvest Picual is a natural fit: try it on steak, tomatoes, avocado toast or even vanilla ice cream.'],
+    ['Why does good olive oil make you cough?', 'That peppery tickle comes from compounds that are naturally present in fresh extra virgin olive oil. It is stronger when the olives are picked early, and tasters count it as a plus.'],
+    ['Why is Oleaf so green?', 'Early olives are full of chlorophyll, and some of it ends up in the fresh oil. The green softens over time. Color alone does not tell you how good an oil is, which is why pro tasters use tinted glasses.'],
+    ['What is Picual?', 'Picual is one of the main olive varieties grown in Spain. Picked early, it usually tastes of cut grass and green tomato, with a clear bitterness and a peppery finish.'],
+    ['What does extra virgin mean?', 'It is the top grade of olive oil: made from olives by mechanical means only, with no taste defects and a free acidity of no more than 0.8%.'],
+    ['How big is the bottle?', 'It holds 500 ml, or 16.9 fl oz. The bottle is painted white, which keeps the light out.'],
+    ['Can I buy Oleaf in the United States?', 'Not yet. There are no bottles for sale right now. Join the waitlist and we will email you once, when the next harvest is ready.'],
+    ['Do you sell wholesale to US stores and restaurants?', 'We want to hear from US importers, distributors, stores and restaurants. Pick “For my business” in the form and tell us what you need.'],
+  ] },
+  es: { h: 'Lo que nos preguntan.', items: [
+    ['¿Qué es un AOVE temprano?', 'Es un aceite de oliva virgen extra hecho con aceitunas recogidas en verde, al principio de la campaña. Cada aceituna da menos aceite que una madura, pero el sabor es más intenso: frutado, amargo y picante.'],
+    ['¿Por qué Oleaf es tan verde?', 'Porque la aceituna recogida pronto está llena de clorofila y parte de ella pasa al aceite recién hecho. Con el tiempo, el verde se suaviza. El color por sí solo no indica la calidad: por eso los catadores usan copas oscuras.'],
+    ['¿A qué sabe el aceite picual temprano?', 'Suele recordar a la hoja recién cortada y al tomate verde, con un amargor claro y un final picante.'],
+    ['¿Es normal que el aceite de oliva pique en la garganta?', 'Sí. El amargo y el picante son naturales en un virgen extra fresco y se notan más cuando la aceituna se recoge pronto. Para un catador son virtudes, no defectos.'],
+    ['¿Qué diferencia hay entre aceite de oliva y aceite de oliva virgen extra?', 'El virgen extra se obtiene solo por medios mecánicos, no tiene defectos de sabor y su acidez libre no pasa de 0,8 %. El que se vende como «aceite de oliva» mezcla aceite refinado con aceites vírgenes.'],
+    ['¿Se puede cocinar con un picual temprano?', 'Se puede, pero donde más luce es en crudo o añadido al final: en tostadas, tomate, legumbres o pescado a la plancha.'],
+    ['¿Cómo se conserva el aceite de oliva?', 'Lejos de la luz y del calor, y bien cerrado. La botella blanca de Oleaf es opaca y no deja pasar la luz. Mejor usarlo mientras está fresco.'],
+    ['¿Dónde puedo comprar Oleaf?', 'Ahora mismo no hay botellas a la venta. Apúntate a la lista y te escribiremos una sola vez, cuando esté lista la próxima cosecha.'],
+    ['¿Trabajáis con tiendas, restaurantes y distribuidores?', 'Sí. Elige «Para mi negocio» en el formulario, cuéntanos dónde estás y qué necesitas, y te responderemos. La botella es de 500 ml.'],
+  ] },
+  ar: { h: 'أسئلة شائعة.', items: [
+    ['ما هو زيت الزيتون من القطاف المبكر؟', 'هو زيت يُستخرج من زيتون يُقطف وهو أخضر، في بداية الموسم. تعطي الحبة الخضراء زيتًا أقل من الناضجة، لكن نكهته أقوى: فاكهية ومرّة ولاذعة.'],
+    ['لماذا لون زيت Oleaf أخضر إلى هذا الحد؟', 'لأن الزيتون المقطوف مبكرًا غنيّ بالكلوروفيل، وينتقل جزء منه إلى الزيت الطازج. ويخفّ اللون الأخضر مع الوقت. واللون وحده لا يدل على الجودة، ولذلك يستخدم المتذوقون المحترفون كؤوسًا داكنة.'],
+    ['ما الفرق بين زيت الزيتون العادي وزيت الزيتون البكر الممتاز؟', 'البكر الممتاز هو أعلى فئة قانونية لزيت الزيتون. يُستخرج بوسائل ميكانيكية فقط، ولا عيوب في طعمه، ولا تتجاوز حموضته الحرة 0.8%.'],
+    ['هل من الطبيعي أن يكون زيت الزيتون مرًّا ويلذع الحلق؟', 'نعم. المرارة واللذعة طبيعيتان في الزيت البكر الممتاز الطازج، وتزدادان عندما يُقطف الزيتون مبكرًا. ويعدّهما المتذوقون من المزايا لا من العيوب.'],
+    ['مع أي أطباق يناسب؟', 'يظهر طعمه أكثر نيئًا أو مضافًا في الختام: على الحمّص واللبنة والفول، ومع الزعتر والخبز، وعلى السلطات والسمك المشوي.'],
+    ['هل يحتوي Oleaf على مكونات حيوانية أو كحول؟', 'لا. هو زيت زيتون فقط، يُعصر من ثمار الزيتون. وإذا كنتم تحتاجون إلى شهادة حلال أو وثائق للاستيراد، فأخبرونا بذلك في النموذج.'],
+    ['كيف يُحفظ زيت الزيتون في الطقس الحار؟', 'في خزانة باردة بعيدًا عن الضوء والموقد، مع إغلاقه جيدًا. زجاجة Oleaf البيضاء معتمة وتحجب الضوء.'],
+    ['أين يمكن شراء Oleaf في الإمارات؟', 'لا تتوفر زجاجات للبيع حاليًا. سجّلوا بريدكم وسنكتب إليكم مرة واحدة عندما يصبح الموسم القادم جاهزًا.'],
+    ['هل تعملون مع المستوردين والموزعين في الخليج؟', 'نعم، نرحّب بالمستوردين والمتاجر والفنادق والمطاعم. اختاروا «لنشاطي التجاري» في النموذج وأخبرونا بما تحتاجون إليه. سعة الزجاجة 500 مل.'],
+  ] },
+  zh: { h: '常见问题。', items: [
+    ['什么是早收橄榄油？', '早收橄榄油是在采收季初期，用仍然青绿的橄榄榨出的油。青果出油比熟果少，但风味更浓：果香明显，带有苦味和辣味。'],
+    ['特级初榨橄榄油是什么意思？', '特级初榨是橄榄油的法定等级。它只用机械方法从橄榄中取得，没有风味缺陷，游离酸度不超过 0.8%。'],
+    ['为什么 Oleaf 的油这么绿？', '早收的橄榄富含叶绿素，一部分会进入新鲜的油中。随着时间推移，绿色会慢慢变淡。颜色本身不代表品质，所以专业品油师使用深色的品油杯。'],
+    ['橄榄油又苦又辣，是变质了吗？', '不是。苦味和辣味是新鲜特级初榨橄榄油的自然特点，橄榄采得越早越明显。品油师把它们看作优点，而不是缺陷。'],
+    ['橄榄油适合做中餐吗？', '适合。早收橄榄油更适合凉拌、拌面，或在蒸鱼、豆腐、汤出锅后淋上，这样风味保留得更多。'],
+    ['橄榄油怎么保存？', '放在阴凉避光处，远离炉灶，用完拧紧瓶盖。Oleaf 的白色瓶身不透光。趁新鲜食用。'],
+    ['Oleaf 适合送礼吗？', '白色瓶身配黑金标签，简洁体面，适合作为礼物。每瓶 500 毫升。如需企业礼品采购，请通过表单联系我们。'],
+    ['在中国哪里可以买到 Oleaf？', '目前暂无现货。请留下邮箱，下一季的油准备好时，我们会给您写一封邮件。'],
+    ['你们与进口商和经销商合作吗？', '合作。请在表单中选择“商业合作”，告诉我们您所在的地区和需求，我们会回复您。'],
+  ] },
+};
+
+// Search titles and descriptions, written for how each market searches.
+export const seo = {
+  en: ['Early-harvest Picual extra virgin olive oil from Spain | Oleaf', 'Oleaf is a vivid green, early-harvest Picual extra virgin olive oil from Spain, made in short runs. Join the list or ask about importing it.', 'White Oleaf bottle of early-harvest Picual extra virgin olive oil, 500 ml'],
+  us: ['Early-Harvest Picual Olive Oil from Spain, Small Batch | Oleaf', 'A bold, green finishing olive oil: early-harvest Picual extra virgin from Spain, made in small batches. Join the waitlist or ask about wholesale.', 'White Oleaf bottle of early-harvest Picual extra virgin olive oil, 16.9 fl oz'],
+  es: ['Aceite de oliva virgen extra picual temprano (AOVE) | Oleaf', 'Oleaf es un AOVE picual de cosecha temprana, verde intenso y en tiradas cortas. Apúntate para la próxima cosecha o escríbenos si tienes un negocio.', 'Botella blanca de Oleaf, aceite de oliva virgen extra picual temprano, 500 ml'],
+  ar: ['زيت زيتون إسباني بكر ممتاز، قطاف مبكر | Oleaf', 'Oleaf زيت زيتون بكر ممتاز من إسبانيا، من صنف بيكوال ومن القطاف المبكر، أخضر وقوي النكهة. نرحّب بالمستوردين والمتاجر والفنادق في الإمارات والخليج.', 'زجاجة Oleaf بيضاء من زيت الزيتون البكر الممتاز، 500 مل'],
+  zh: ['西班牙特级初榨橄榄油，早收皮夸尔 | Oleaf', 'Oleaf 是来自西班牙的早收皮夸尔（Picual）特级初榨橄榄油，色泽青绿，小批量生产。欢迎进口商、经销商、餐厅和礼品采购商联系。', 'Oleaf 白色瓶装早收特级初榨橄榄油，500 毫升'],
+};
